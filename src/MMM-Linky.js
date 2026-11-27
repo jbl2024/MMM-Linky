@@ -293,7 +293,7 @@ Module.register("MMM-Linky", {
           events: [],
           plugins: {
             legend: {
-              display: displayLegend(),
+              display: displayLegend() && datasets.length > 1,
               position: "top",
               align: "end",
               labels: {
