@@ -268,7 +268,6 @@ Module.register("MMM-Linky", {
             tension: 0.28,
             borderWidth: 3,
             pointRadius: 0,
-            pointHoverRadius: 4,
             backgroundColor: (context) => {
               const { chartArea, ctx } = context.chart;
               if (!chartArea) return "rgba(69, 229, 215, 0.08)";
@@ -297,6 +296,7 @@ Module.register("MMM-Linky", {
           animation: { duration: 650, easing: "easeOutCubic" },
           responsive: true,
           maintainAspectRatio: false,
+          events: [],
           plugins: {
             legend: {
               display: displayLegend(),
@@ -323,14 +323,7 @@ Module.register("MMM-Linky", {
                 formatter: (value) => `${(value / 1000).toFixed(1)} ${type === "getMaxPower" ? "kW" : "kWh"}`
               }
               : false,
-            tooltip: {
-              backgroundColor: "rgba(8, 24, 31, 0.96)",
-              titleColor: "#e8f7f5",
-              bodyColor: "#b8cad0",
-              borderColor: "rgba(69, 229, 215, 0.3)",
-              borderWidth: 1,
-              padding: 10
-            }
+            tooltip: { enabled: false }
           },
           scales: {
             y: {
