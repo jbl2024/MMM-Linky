@@ -1,8 +1,14 @@
 #MMM-Linky {
-  width: 350px;
+  width: 100%;
+  max-width: 700px;
   margin: 0 auto;
   overflow: hidden;
   word-wrap: break-word;
+}
+
+#MMM-Linky_Chart {
+  width: 100% !important;
+  height: 320px !important;
 }
 
 #MMM-Linky_Energie {
