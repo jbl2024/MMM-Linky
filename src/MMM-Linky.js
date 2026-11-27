@@ -1,4 +1,4 @@
-/* global Chart, ChartDataLabels */
+/* global Chart */
 
 var _linky = () => { /* do nothing */ };
 
@@ -13,8 +13,6 @@ Module.register("MMM-Linky", {
     periode: 1,
     annee_n_minus_1: 1,
     couleur: 3,
-    valuebar: 1,
-    valuebartextcolor: 0,
     header: 1,
     energie: 1,
     updateDate: 1,
@@ -41,10 +39,7 @@ Module.register("MMM-Linky", {
   },
 
   getScripts () {
-    return [
-      this.file("node_modules/chart.js/dist/chart.umd.js"),
-      this.file("node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.min.js")
-    ];
+    return [this.file("node_modules/chart.js/dist/chart.umd.js")];
   },
 
   notificationReceived (notification) {
@@ -259,7 +254,6 @@ Module.register("MMM-Linky", {
     }
 
     if (datasets.length > 0 && days.length > 0) {
-      Chart.register(ChartDataLabels);
       const chartDatasets = datasets.map((dataset) => ({
         ...dataset,
         ...(chartType === "line"
@@ -311,18 +305,6 @@ Module.register("MMM-Linky", {
                 font: { size: 12 }
               }
             },
-            datalabels: this.config.valuebar === 1 && chartType !== "line"
-              ? {
-                color: "#e8f7f5",
-                anchor: "end",
-                align: "end",
-                offset: 2,
-                clamp: true,
-                font: { size: 12, weight: "bold" },
-                display: (context) => context.datasetIndex === datasets.length - 1 && context.dataIndex === context.dataset.data.length - 1,
-                formatter: (value) => `${(value / 1000).toFixed(1)} ${type === "getMaxPower" ? "kW" : "kWh"}`
-              }
-              : false,
             tooltip: { enabled: false }
           },
           scales: {
