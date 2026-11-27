@@ -240,49 +240,10 @@ Module.register("MMM-Linky", {
     const headerContainer = document.getElementById(this.identifier).getElementsByClassName("module-header")[0];
     headerContainer.textContent = this.getHeaderText(type);
 
-    var animation = {
-      easing: "easeInOutExpo",
-      duration: 1500
-    };
     var chartType = "bar";
 
     if (type === "getLoadCurve" || type === "getProductionLoadCurve") {
       chartType = "line";
-    }
-
-    if (chartType === "line") {
-      // line animation
-      const totalDuration = 1500;
-      const delayBetweenPoints = totalDuration / days.length;
-      const previousY = (ctx) => (ctx.index === 0 ? ctx.chart.scales.y.getPixelForValue(100) : ctx.chart.getDatasetMeta(ctx.datasetIndex).data[ctx.index - 1].getProps(["y"], true).y);
-      animation = {
-        x: {
-          type: "number",
-          easing: "linear",
-          duration: delayBetweenPoints,
-          from: NaN, // the point is initially skipped
-          delay (ctx) {
-            if (ctx.type !== "data" || ctx.xStarted) {
-              return 0;
-            }
-            ctx.xStarted = true;
-            return ctx.index * delayBetweenPoints;
-          }
-        },
-        y: {
-          type: "number",
-          easing: "linear",
-          duration: delayBetweenPoints,
-          from: previousY,
-          delay (ctx) {
-            if (ctx.type !== "data" || ctx.yStarted) {
-              return 0;
-            }
-            ctx.yStarted = true;
-            return ctx.index * delayBetweenPoints;
-          }
-        }
-      };
     }
 
     const displayLegend = () => {
@@ -299,35 +260,83 @@ Module.register("MMM-Linky", {
 
     if (datasets.length > 0 && days.length > 0) {
       Chart.register(ChartDataLabels);
+      const chartDatasets = datasets.map((dataset) => ({
+        ...dataset,
+        ...(chartType === "line"
+          ? {
+            fill: true,
+            tension: 0.28,
+            borderWidth: 3,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            backgroundColor: (context) => {
+              const { chartArea, ctx } = context.chart;
+              if (!chartArea) return "rgba(69, 229, 215, 0.08)";
+              const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+              gradient.addColorStop(0, "rgba(69, 229, 215, 0.22)");
+              gradient.addColorStop(1, "rgba(69, 229, 215, 0)");
+              return gradient;
+            }
+          }
+          : {
+            borderRadius: 5,
+            borderSkipped: false,
+            maxBarThickness: type === "getMaxPower" ? 22 : 30,
+            categoryPercentage: 0.72,
+            barPercentage: 0.86
+          })
+      }));
 
       this.chart = new Chart(chartContainer, {
         type: chartType,
         data: {
           labels: days,
-          datasets
+          datasets: chartDatasets
         },
         options: {
-          animation,
+          animation: { duration: 650, easing: "easeOutCubic" },
           responsive: true,
+          maintainAspectRatio: false,
           plugins: {
             legend: {
               display: displayLegend(),
-              labels: { color: "white" }
+              position: "top",
+              align: "end",
+              labels: {
+                color: "#b8cad0",
+                boxWidth: 12,
+                boxHeight: 5,
+                useBorderRadius: true,
+                borderRadius: 3,
+                font: { size: 12 }
+              }
             },
             datalabels: this.config.valuebar === 1 && chartType !== "line"
               ? {
-                color: this.config.valuebartextcolor === 1 ? "white" : "black",
-                anchor: "center",
-                align: "center",
-                rotation: -90,
-                formatter: (value) => {
-                  return (value / 1000).toFixed(2);
-                }
+                color: "#e8f7f5",
+                anchor: "end",
+                align: "end",
+                offset: 2,
+                clamp: true,
+                font: { size: 12, weight: "bold" },
+                display: (context) => context.datasetIndex === datasets.length - 1 && context.dataIndex === context.dataset.data.length - 1,
+                formatter: (value) => `${(value / 1000).toFixed(1)} ${type === "getMaxPower" ? "kW" : "kWh"}`
               }
-              : false
+              : false,
+            tooltip: {
+              backgroundColor: "rgba(8, 24, 31, 0.96)",
+              titleColor: "#e8f7f5",
+              bodyColor: "#b8cad0",
+              borderColor: "rgba(69, 229, 215, 0.3)",
+              borderWidth: 1,
+              padding: 10
+            }
           },
           scales: {
             y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: "rgba(150, 190, 200, 0.12)", drawTicks: false },
               ticks: {
                 callback: (value) => {
                   if (type === "getLoadCurve") return `${value} W`;
@@ -335,16 +344,26 @@ Module.register("MMM-Linky", {
                   if (type === "getMaxPower") return `${value / 1000} kW`;
                   return `${value / 1000} kWh`;
                 },
-                color: "#fff"
+                color: "#a5b9c2",
+                padding: 8,
+                maxTicksLimit: 5,
+                font: { size: 12 }
               },
               title: {
-                display: true,
+                display: false,
                 text: type.includes("Production") ? "Production" : "Consommation",
                 color: "#fff"
               }
             },
             x: {
-              ticks: { color: "#fff" }
+              border: { display: false },
+              grid: { display: false },
+              ticks: {
+                color: "#a5b9c2",
+                maxTicksLimit: chartType === "line" ? 7 : 8,
+                maxRotation: 0,
+                font: { size: 12 }
+              }
             }
           }
         }

@@ -35,8 +35,12 @@ class CHART {
         }
       }
 
-      const color = colors[index] || colors[index % colors.length] || "rgba(255, 255, 255, 0.8)";
-      const borderColor = color.includes("0.8") ? color.replace("0.8", "1") : color;
+      const color = this.config.couleur === 3
+        ? (Number(year) < dayjs().year() ? "rgba(119, 156, 174, 0.55)" : "rgba(69, 229, 215, 0.9)")
+        : (colors[index] || colors[index % colors.length] || "rgba(255, 255, 255, 0.8)");
+      const borderColor = this.config.couleur === 3
+        ? (Number(year) < dayjs().year() ? "#779cae" : "#45e5d7")
+        : color.replace("0.8", "1");
 
       datasets.push({
         label: isSimpleDay ? day : year,
