@@ -72,16 +72,30 @@ class FETCHER {
         if (result.error) {
           error = true;
         } else {
-          if (result.start && result.end && result.interval_reading) {
-            result.annee_n_minus_1 = this.config.annee_n_minus_1;
-            result.ignoreAnnee_n_minus_1 = isIgnoreAnnee_n_minus_1();
-            result.periode = this.config.periode;
-            result.ignorePeriode = isIgnorePeriode();
-            result.seed = dayjs().valueOf();
-            result.type = type;
-            log(`[${type}] Données reçues de l'API:`, result);
-            this.files.saveData(type, result);
-            parsedData = this.parser.parseData(type, result);
+          // Conso API v2 (linky 3) returns points grouped by grandeur.
+          // Keep the cache and chart format used by this module.
+          let data = result;
+          if (Array.isArray(result.grandeur)) {
+            const points = result.grandeur.flatMap((grandeur) => grandeur.points || []);
+            data = {
+              start: result.periode?.dateDebut,
+              end: result.periode?.dateFin,
+              interval_reading: points.map((point) => ({
+                date: point.d,
+                value: point.v
+              }))
+            };
+          }
+          if (data.start && data.end && data.interval_reading) {
+            data.annee_n_minus_1 = this.config.annee_n_minus_1;
+            data.ignoreAnnee_n_minus_1 = isIgnoreAnnee_n_minus_1();
+            data.periode = this.config.periode;
+            data.ignorePeriode = isIgnorePeriode();
+            data.seed = dayjs().valueOf();
+            data.type = type;
+            log(`[${type}] Données reçues de l'API:`, data);
+            this.files.saveData(type, data);
+            parsedData = this.parser.parseData(type, data);
           } else {
             console.error(`[LINKY] [${type}] Format inattendu des données:`, result);
             if (result.error) {
