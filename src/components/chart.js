@@ -145,7 +145,7 @@ class CHART {
         message = `Attention, votre production d'énergie a baissé sur ${periodText} par rapport à l'année dernière !`;
         color = "red";
       } else {
-        message = `Félicitations, votre consomation d'énergie a baissé sur ${periodText} par rapport à l'année dernière !`;
+        message = `Félicitations, votre consommation d'énergie a baissé sur ${periodText} par rapport à l'année dernière !`;
         color = "green";
       }
     } else if (currentYearTotal > previousYearTotal) {
@@ -153,11 +153,11 @@ class CHART {
         message = `Félicitations, votre production d'énergie a augmenté sur ${periodText} par rapport à l'année dernière !`;
         color = "green";
       } else {
-        message = `Attention, votre consomation d'énergie a augmenté sur ${periodText} par rapport à l'année dernière !`;
+        message = `Attention, votre consommation d'énergie a augmenté sur ${periodText} par rapport à l'année dernière !`;
         color = "red";
       }
     } else {
-      message = `Votre ${isProduction ? "production" : "consomation"} d'énergie est stable sur ${periodText} par rapport à l'année dernière.`;
+      message = `Votre ${isProduction ? "production" : "consommation"} d'énergie est stable sur ${periodText} par rapport à l'année dernière.`;
       color = "yellow";
     }
 
